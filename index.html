@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Team Taskboard — development starter</title>
+<style>body{font-family:Arial,sans-serif;max-width:760px;margin:36px auto;padding:0 16px;color:#203549}input,select,button{padding:9px;margin:5px;border:1px solid #becbd4;border-radius:4px}button{background:#244a76;color:white;border:0;cursor:pointer}form{background:#edf3f7;padding:12px;border-radius:6px}label{display:inline-block}article{padding:12px 0;border-bottom:1px solid #d5dfe6}#notice{color:#5d6e7c}</style>
+</head>
+<body>
+<h1>Team Taskboard</h1><p id="notice">Starter interface for verifying the shared backend.</p>
+<form id="form">
+<label>Title <input name="title" required maxlength="160"></label>
+<label>Assignee <input name="assignee" maxlength="80"></label>
+<label>Due date <input name="due_date" type="date"></label>
+<label>Priority <select name="priority"><option>LOW</option><option selected>MEDIUM</option><option>HIGH</option></select></label>
+<label>Status <select name="status"><option>OPEN</option><option>IN_PROGRESS</option><option>DONE</option></select></label>
+<button id="submit">Add task</button><button type="button" id="cancel" hidden>Cancel</button>
+</form>
+<p id="message" role="status"></p><h2>Tasks</h2><div id="list"></div>
+<script>
+const form=document.querySelector("#form"),list=document.querySelector("#list"),message=document.querySelector("#message");
+let editId=null;
+async function api(path,options={}){const res=await fetch(path,{...options,headers:{"Content-Type":"application/json"}});const data=await res.json();if(!res.ok)throw Error(data.error||"Request failed");return data;}
+function reset(){form.reset();editId=null;document.querySelector("#submit").textContent="Add task";document.querySelector("#cancel").hidden=true;}
+async function load(){try{const tasks=await api("/api/tasks");list.replaceChildren();if(!tasks.length)list.textContent="No tasks yet.";for(const task of tasks){const item=document.createElement("article"),title=document.createElement("strong"),details=document.createElement("p");title.textContent=task.title;details.textContent=[task.assignee,task.due_date,task.priority,task.status].filter(Boolean).join(" · ");const edit=document.createElement("button"),remove=document.createElement("button");edit.textContent="Edit";remove.textContent="Delete";edit.onclick=()=>{editId=task.id;for(const key of ["title","assignee","due_date","priority","status"])form.elements[key].value=task[key]||"";document.querySelector("#submit").textContent="Save";document.querySelector("#cancel").hidden=false;};remove.onclick=async()=>{if(confirm("Delete task?")){try{await api("/api/tasks/"+task.id,{method:"DELETE"});await load();}catch(e){message.textContent=e.message;}}};item.append(title,details,edit,remove);list.append(item);}}catch(e){message.textContent=e.message;}}
+form.onsubmit=async e=>{e.preventDefault();try{await api(editId===null?"/api/tasks":"/api/tasks/"+editId,{method:editId===null?"POST":"PUT",body:JSON.stringify(Object.fromEntries(new FormData(form)))});reset();await load();message.textContent="Saved.";}catch(err){message.textContent=err.message;}};
+document.querySelector("#cancel").onclick=reset;load();
+</script>
+</body></html>
