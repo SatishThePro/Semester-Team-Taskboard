@@ -1,76 +1,108 @@
-# Team Taskboard — semester project
+﻿# Team Taskboard - Semester Project
 
-## Team
+## Project Links
 
-- Satish Thakur (78985): backend starter, REST API, database and backend testing.
-- Aayrish Sandhu (78986): planned frontend development, workflow, testing and documentation. Actual contributions must be updated once completed.
+- Live application: https://semester-team-taskboard.onrender.com
+- GitHub repository: https://github.com/SatishThePro/Semester-Team-Taskboard
 
-## Purpose
+## Team Members and Contributions
 
-A shared student task board where team members manage responsibilities, due dates, priorities and progress. This is a new project that adapts the independent REST assignment's task storage and API. It does not need the partner API to function.
+### Satish Thakur (78985)
+- Python backend and REST API
+- Database integration and validation
+- Backend testing
+- Repository management and pull request review
+- Cloud deployment and final integration testing
+
+### Aayrish Sandhu (78986)
+- Responsive HTML, CSS and JavaScript frontend
+- Kanban board and task management interface
+- REST API integration
+- Search, filtering and dashboard statistics
+- Frontend testing and pull request submission
+
+## Project Overview
+
+Team Taskboard is a collaborative web application for managing tasks, responsibilities, priorities, deadlines and project progress.
+
+## Features
+
+- Create, view, edit and delete tasks
+- Task assignments and deadlines
+- Status and priority management
+- Search and filtering
+- Task statistics
+- Persistent database storage
+- Responsive Kanban dashboard
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python |
+| Local database | SQLite |
+| Production database | Neon PostgreSQL |
+| Hosting | Render |
+| Version control | Git and GitHub |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    U[Team members] --> UI[Web frontend HTML CSS JavaScript]
-    UI -->|HTTP and JSON| API[Python REST backend]
-    API --> DB[(SQLite locally / PostgreSQL if deployed)]
+    U[Users] --> UI[Web frontend]
+    UI -->|HTTP and JSON| API[Python REST API]
+    API --> DB[(SQLite / PostgreSQL)]
 ```
 
-The tasks table contains id, title, status, priority, assignee, and due_date.
+## Local Setup
 
-## Run locally
+Requires Python 3.11 or newer.
 
-Requires Python 3.10+ and a browser. No extra packages required.
-
-```powershell
+```bash
+git clone https://github.com/SatishThePro/Semester-Team-Taskboard.git
+cd Semester-Team-Taskboard
+pip install -r requirements.txt
 python server.py
 ```
 
-Open http://localhost:8000. Create, edit and delete example tasks. Data persists in tasks.db. For a different local port set `$env:PORT = "8002"` before running.
+Open http://localhost:8000.
 
-## REST contract
+## REST API
 
-| Method | Path | Purpose |
+| Method | Endpoint | Purpose |
 |---|---|---|
-| GET | /api/tasks | All tasks |
-| GET | /api/tasks?status=OPEN | Filter by status |
-| GET | /api/tasks?priority=HIGH | Filter by priority |
-| GET | /api/tasks?assignee=Satish | Filter by assignee |
-| GET | /api/tasks?search=report | Search title |
-| GET | /api/tasks/1 | Read one task |
-| POST | /api/tasks | Create |
-| PUT | /api/tasks/1 | Update |
-| DELETE | /api/tasks/1 | Delete |
-| GET | /api/summary | Total and status counts |
-
-```json
-{"title":"Prepare report","status":"OPEN","priority":"HIGH","assignee":"Satish","due_date":"2027-01-02"}
-```
-
-Allowed status: OPEN, IN_PROGRESS, DONE. Allowed priority: LOW, MEDIUM, HIGH. Empty assignee and due date are accepted. Invalid input returns HTTP 400; absent IDs return HTTP 404. A valid POST returns HTTP 201 and the saved record.
+| GET | /api/tasks | List and filter tasks |
+| GET | /api/tasks/1 | Read a task |
+| POST | /api/tasks | Create a task |
+| PUT | /api/tasks/1 | Update a task |
+| DELETE | /api/tasks/1 | Delete a task |
+| GET | /api/summary | Task statistics |
+| GET | /health | Health check |
 
 ## Testing
 
-```powershell
-python -m unittest -v test_api
+```bash
+python -m unittest -v
 ```
 
-## Aayrish's real contribution
+Manual integration testing covers task creation, editing, deletion, filtering, status updates and persistence.
 
-The bundled UI is a runnable starter for backend verification. Aayrish should independently improve the UI with search, status/priority filters, summary counts, responsive layout and an appropriate team workflow. Frontend fetch requests should use the existing endpoints. Commit the work on a branch and open a Pull Request in the shared repository. Satish should review and merge it after testing. Document only the work each person actually performed.
+## Deployment
 
-## Completion checklist
+The application is hosted on Render with Neon PostgreSQL for persistent storage. Database credentials are configured through the DATABASE_URL environment variable.
 
-- [ ] Shared GitHub repository created, team members invited, real commits and PRs present.
-- [ ] Frontend improvements integrated and reviewed.
-- [ ] Add actual browser screenshots and demo link or agree on reproducible local demonstration.
-- [ ] For high grades, deploy with durable storage as described below, add public URL and prepare individual defence.
-- [ ] Record actual contributions and submit shared repository in Platon.
+This is an unauthenticated academic demonstration intended for sample data only.
 
-## Optional public deployment
+## Team Collaboration
 
-On a Linux Python host, install `requirements.txt` and launch `gunicorn --bind 0.0.0.0:$PORT wsgi:app`. Use a private DATABASE_URL for persistent PostgreSQL or durable SQLite storage. Do not commit credentials. This is an unauthenticated demo, so use only synthetic task data.
+Development was coordinated through individual Git commits, branches and a pull request.
 
-Public deployment URL: pending/not deployed.
+Frontend pull request: https://github.com/SatishThePro/Semester-Team-Taskboard/pull/1
+
+## Screenshots
+
+![Local Dashboard](screenshots/01_Team_Taskboard_Dashboard.png)
+
+![Deployed Dashboard](screenshots/02_Dashboard.png)
+
