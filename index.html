@@ -1,26 +1,291 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Team Taskboard — development starter</title>
-<style>body{font-family:Arial,sans-serif;max-width:760px;margin:36px auto;padding:0 16px;color:#203549}input,select,button{padding:9px;margin:5px;border:1px solid #becbd4;border-radius:4px}button{background:#244a76;color:white;border:0;cursor:pointer}form{background:#edf3f7;padding:12px;border-radius:6px}label{display:inline-block}article{padding:12px 0;border-bottom:1px solid #d5dfe6}#notice{color:#5d6e7c}</style>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team Taskboard</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #242337; background: #f5f5fa; color-scheme: light;
+      --accent: #6652c8; --muted: #6f6e80; --border: #e4e3ec;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    button, input, select { border-radius: 8px; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #aa9ce8; outline-offset: 2px;
+    }
+    header { background: #fff; border-bottom: 1px solid var(--border); }
+    .header-inner { max-width: 1440px; margin: auto; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo { display: grid; grid-template-columns: repeat(2, 8px); gap: 4px; background: var(--accent); padding: 10px; border-radius: 11px; }
+    .logo span { height: 8px; background: #fff; border-radius: 2px; }
+    .logo span:last-child { opacity: .45; }
+    h1 { font-size: 19px; margin: 0; letter-spacing: -.5px; }
+    .team { color: var(--muted); font-size: 13px; }
+    main { max-width: 1440px; margin: auto; padding: 32px; }
+    .heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+    h2 { font-size: 29px; letter-spacing: -1px; margin: 0 0 4px; }
+    .description { color: var(--muted); margin: 0; font-size: 14px; }
+    .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+    .stat { border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 18px; }
+    .stat-label { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 7px; }
+    .stat-value { display: block; font-size: 31px; font-weight: 700; margin-top: 7px; font-variant-numeric: tabular-nums; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #9c9aae; flex: none; }
+    .dot.OPEN { background: #8d8ba2; } .dot.IN_PROGRESS { background: #7960d6; } .dot.DONE { background: #318b68; }
+    .panel { background: #fff; border: 1px solid var(--border); padding: 16px; border-radius: 12px; margin-bottom: 18px; }
+    .filters { display: grid; grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(110px, 1fr)) auto; gap: 10px; align-items: end; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+    input, select { min-width: 0; width: 100%; background: #fff; padding: 10px 11px; border: 1px solid #d5d3e2; color: #242337; }
+    .btn { padding: 10px 14px; font-weight: 600; border: 1px solid var(--border); color: #49465a; background: #fff; white-space: nowrap; }
+    .btn:hover { background: #f1eff9; }
+    .primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+    .primary:hover { background: #5340b0; }
+    .danger { color: #b64253; }
+    #message { min-height: 22px; margin: 0 0 6px; font-size: 14px; color: #4c685b; }
+    #message.error { color: #b33149; }
+    .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .column { background: #eeedf4; border: 1px solid var(--border); border-radius: 13px; padding: 12px; min-height: 300px; }
+    .column-head { display: flex; align-items: center; gap: 8px; padding: 3px 4px 13px; }
+    .column-head h3 { margin: 0; font-size: 14px; font-weight: 650; }
+    .count { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 600; background: #fff; padding: 3px 8px; border-radius: 16px; }
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task { background: #fff; border: 1px solid #dedde8; border-radius: 10px; padding: 15px; box-shadow: 0 2px 3px #26223c08; overflow-wrap: anywhere; }
+    .task-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .task-id { font-size: 12px; color: var(--muted); }
+    .tag { border-radius: 5px; font-size: 11px; font-weight: 700; padding: 4px 7px; white-space: nowrap; }
+    .tag.HIGH { color: #a1283c; background: #fee8ee; }
+    .tag.MEDIUM { color: #966010; background: #fff0d6; }
+    .tag.LOW { color: #317358; background: #e5f5eb; }
+    .task h4 { font-size: 16px; margin: 12px 0; line-height: 1.4; }
+    .meta { display: grid; gap: 6px; font-size: 13px; color: #656477; }
+    .meta strong { color: #3e3a51; font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .actions .btn { font-size: 12px; padding: 7px 9px; }
+    .actions .move { width: auto; flex: 1; font-size: 12px; padding: 7px; }
+    .empty { color: var(--muted); text-align: center; font-size: 13px; padding: 26px 8px; border: 1px dashed #cfccdc; border-radius: 8px; }
+    dialog { border: 1px solid var(--border); border-radius: 16px; padding: 25px; width: min(475px, calc(100vw - 28px)); box-shadow: 0 18px 75px #24194338; }
+    dialog::backdrop { background: #231e3f88; }
+    dialog h2 { font-size: 23px; margin-bottom: 18px; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .full { grid-column: 1 / -1; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+    #form-error { color: #b33149; font-size: 13px; margin: 12px 0 0; min-height: 19px; }
+    @media (max-width: 900px) { .filters { grid-template-columns: repeat(2, 1fr); } .filters label:first-child { grid-column: 1 / -1; } .board { grid-template-columns: 1fr; } .column { min-height: auto; } }
+    @media (max-width: 560px) { main { padding: 22px 14px; } .header-inner { padding: 14px; } .team { display: none; } .summary { grid-template-columns: 1fr 1fr; gap: 8px; } .stat { padding: 13px; } .stat-value { font-size: 26px; } .heading { align-items: flex-start; } h2 { font-size: 24px; } .filters { grid-template-columns: 1fr; } .filters label:first-child { grid-column: auto; } .fields { grid-template-columns: 1fr; } .full { grid-column: auto; } }
+  </style>
 </head>
 <body>
-<h1>Team Taskboard</h1><p id="notice">Starter interface for verifying the shared backend.</p>
-<form id="form">
-<label>Title <input name="title" required maxlength="160"></label>
-<label>Assignee <input name="assignee" maxlength="80"></label>
-<label>Due date <input name="due_date" type="date"></label>
-<label>Priority <select name="priority"><option>LOW</option><option selected>MEDIUM</option><option>HIGH</option></select></label>
-<label>Status <select name="status"><option>OPEN</option><option>IN_PROGRESS</option><option>DONE</option></select></label>
-<button id="submit">Add task</button><button type="button" id="cancel" hidden>Cancel</button>
-</form>
-<p id="message" role="status"></p><h2>Tasks</h2><div id="list"></div>
-<script>
-const form=document.querySelector("#form"),list=document.querySelector("#list"),message=document.querySelector("#message");
-let editId=null;
-async function api(path,options={}){const res=await fetch(path,{...options,headers:{"Content-Type":"application/json"}});const data=await res.json();if(!res.ok)throw Error(data.error||"Request failed");return data;}
-function reset(){form.reset();editId=null;document.querySelector("#submit").textContent="Add task";document.querySelector("#cancel").hidden=true;}
-async function load(){try{const tasks=await api("/api/tasks");list.replaceChildren();if(!tasks.length)list.textContent="No tasks yet.";for(const task of tasks){const item=document.createElement("article"),title=document.createElement("strong"),details=document.createElement("p");title.textContent=task.title;details.textContent=[task.assignee,task.due_date,task.priority,task.status].filter(Boolean).join(" · ");const edit=document.createElement("button"),remove=document.createElement("button");edit.textContent="Edit";remove.textContent="Delete";edit.onclick=()=>{editId=task.id;for(const key of ["title","assignee","due_date","priority","status"])form.elements[key].value=task[key]||"";document.querySelector("#submit").textContent="Save";document.querySelector("#cancel").hidden=false;};remove.onclick=async()=>{if(confirm("Delete task?")){try{await api("/api/tasks/"+task.id,{method:"DELETE"});await load();}catch(e){message.textContent=e.message;}}};item.append(title,details,edit,remove);list.append(item);}}catch(e){message.textContent=e.message;}}
-form.onsubmit=async e=>{e.preventDefault();try{await api(editId===null?"/api/tasks":"/api/tasks/"+editId,{method:editId===null?"POST":"PUT",body:JSON.stringify(Object.fromEntries(new FormData(form)))});reset();await load();message.textContent="Saved.";}catch(err){message.textContent=err.message;}};
-document.querySelector("#cancel").onclick=reset;load();
-</script>
-</body></html>
+  <header>
+    <div class="header-inner">
+      <div class="brand"><div class="logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div><h1>Team Taskboard</h1></div>
+      <span class="team">Satish Thakur &amp; Aayrish Sandhu</span>
+    </div>
+  </header>
+  <main>
+    <div class="heading"><div><h2>Project board</h2><p class="description">Manage tasks, deadlines and team progress.</p></div><button class="btn primary" id="new-task">+ New task</button></div>
+    <section class="summary" aria-label="Task summary">
+      <div class="stat"><span class="stat-label">Total tasks</span><strong class="stat-value" id="total">–</strong></div>
+      <div class="stat"><span class="stat-label"><span class="dot OPEN"></span>Open</span><strong class="stat-value" id="OPEN">–</strong></div>
+      <div class="stat"><span class="stat-label"><span class="dot IN_PROGRESS"></span>In progress</span><strong class="stat-value" id="IN_PROGRESS">–</strong></div>
+      <div class="stat"><span class="stat-label"><span class="dot DONE"></span>Done</span><strong class="stat-value" id="DONE">–</strong></div>
+    </section>
+    <section class="panel filters" aria-label="Task filters">
+      <label>Search<input id="search" type="search" placeholder="Search task titles"></label>
+      <label>Status<select id="status-filter"><option value="">All statuses</option><option value="OPEN">Open</option><option value="IN_PROGRESS">In progress</option><option value="DONE">Done</option></select></label>
+      <label>Priority<select id="priority-filter"><option value="">All priorities</option><option value="HIGH">High</option><option value="MEDIUM">Medium</option><option value="LOW">Low</option></select></label>
+      <label>Assignee<input id="assignee-filter" placeholder="All members"></label>
+      <button class="btn" id="clear-filters">Clear filters</button>
+    </section>
+    <p id="message" role="status" aria-live="polite"></p>
+    <section class="board" aria-label="Task board">
+      <section class="column"><div class="column-head"><span class="dot OPEN"></span><h3>Open</h3><span class="count" id="count-OPEN">0</span></div><div class="task-list" id="list-OPEN"></div></section>
+      <section class="column"><div class="column-head"><span class="dot IN_PROGRESS"></span><h3>In progress</h3><span class="count" id="count-IN_PROGRESS">0</span></div><div class="task-list" id="list-IN_PROGRESS"></div></section>
+      <section class="column"><div class="column-head"><span class="dot DONE"></span><h3>Done</h3><span class="count" id="count-DONE">0</span></div><div class="task-list" id="list-DONE"></div></section>
+    </section>
+  </main>
+  <dialog id="task-dialog">
+    <h2 id="dialog-title">New task</h2>
+    <form id="task-form">
+      <div class="fields">
+        <label class="full">Task title<input name="title" required maxlength="160" placeholder="What needs to be done?"></label>
+        <label>Assignee<input name="assignee" maxlength="80" placeholder="Team member" list="members"></label>
+        <datalist id="members"><option value="Satish"></option><option value="Aayrish"></option></datalist>
+        <label>Due date<input name="due_date" type="date"></label>
+        <label>Priority<select name="priority"><option value="LOW">Low</option><option value="MEDIUM" selected>Medium</option><option value="HIGH">High</option></select></label>
+        <label>Status<select name="status"><option value="OPEN">Open</option><option value="IN_PROGRESS">In progress</option><option value="DONE">Done</option></select></label>
+      </div>
+      <p id="form-error" role="alert"></p>
+      <div class="form-actions"><button type="button" class="btn" id="cancel-task">Cancel</button><button type="submit" class="btn primary" id="save-task">Create task</button></div>
+    </form>
+  </dialog>
+  <script>
+    const $ = id => document.getElementById(id);
+    const statuses = { OPEN: "Open", IN_PROGRESS: "In progress", DONE: "Done" };
+    const fields = ["title", "assignee", "due_date", "priority", "status"];
+    const form = $("task-form"), dialog = $("task-dialog");
+    let editingId = null, loadVersion = 0, filterTimer;
+
+    async function api(path, method = "GET", body) {
+      const options = { method };
+      if (body !== undefined) {
+        options.headers = { "Content-Type": "application/json" };
+        options.body = JSON.stringify(body);
+      }
+      const response = await fetch(path, options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Request failed.");
+      return data;
+    }
+
+    function notice(text, error = false) {
+      $("message").textContent = text;
+      $("message").classList.toggle("error", error);
+    }
+
+    function element(tag, className, value) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (value !== undefined) node.textContent = value;
+      return node;
+    }
+
+    function taskData(task) {
+      return Object.fromEntries(fields.map(key => [key, task[key]]));
+    }
+
+    function openEditor(task = null) {
+      form.reset();
+      editingId = task ? task.id : null;
+      $("dialog-title").textContent = task ? "Edit task" : "New task";
+      $("save-task").textContent = task ? "Save changes" : "Create task";
+      $("form-error").textContent = "";
+      if (task) for (const key of fields) form.elements[key].value = task[key];
+      dialog.showModal();
+      form.elements.title.focus();
+    }
+
+    function taskCard(task) {
+      const card = element("article", "task");
+      const top = element("div", "task-top");
+      top.append(element("span", "task-id", "#" + task.id), element("span", "tag " + task.priority, task.priority));
+      const title = element("h4", "", task.title);
+      const meta = element("div", "meta");
+      for (const [label, value] of [["Assignee: ", task.assignee || "Unassigned"], ["Due: ", task.due_date || "No deadline"]]) {
+        const row = element("div");
+        row.append(document.createTextNode(label), element("strong", "", value));
+        meta.append(row);
+      }
+      const actions = element("div", "actions");
+      const edit = element("button", "btn", "Edit");
+      edit.addEventListener("click", () => openEditor(task));
+      const remove = element("button", "btn danger", "Delete");
+      remove.addEventListener("click", async () => {
+        if (!confirm("Delete this task?")) return;
+        const controls = [edit, move, remove];
+        controls.forEach(control => control.disabled = true);
+        try {
+          await api("/api/tasks/" + task.id, "DELETE");
+          await load("Task deleted.");
+        } catch (error) {
+          notice(error.message, true);
+        } finally { controls.forEach(control => control.disabled = false); }
+      });
+      const move = element("select", "move");
+      move.setAttribute("aria-label", "Change status of " + task.title);
+      for (const [value, label] of Object.entries(statuses)) {
+        const option = element("option", "", label);
+        option.value = value;
+        move.append(option);
+      }
+      move.value = task.status;
+      move.addEventListener("change", async () => {
+        const controls = [edit, move, remove];
+        controls.forEach(control => control.disabled = true);
+        try {
+          await api("/api/tasks/" + task.id, "PUT", { ...taskData(task), status: move.value });
+          await load("Task status updated.");
+        } catch (error) {
+          move.value = task.status;
+          notice(error.message, true);
+        } finally { controls.forEach(control => control.disabled = false); }
+      });
+      actions.append(move, edit, remove);
+      card.append(top, title, meta, actions);
+      return card;
+    }
+
+    function render(tasks) {
+      for (const status of Object.keys(statuses)) {
+        const group = tasks.filter(task => task.status === status);
+        const list = $("list-" + status);
+        $("count-" + status).textContent = group.length;
+        list.replaceChildren(...group.map(taskCard));
+        if (!group.length) list.append(element("div", "empty", "No matching tasks"));
+      }
+    }
+
+    async function load(successMessage = "") {
+      const version = ++loadVersion;
+      const params = new URLSearchParams();
+      for (const [key, id] of Object.entries({search: "search", status: "status-filter", priority: "priority-filter", assignee: "assignee-filter"})) {
+        const value = $(id).value.trim();
+        if (value) params.set(key, value);
+      }
+      notice("Loading tasks…");
+      try {
+        const [tasks, summary] = await Promise.all([
+          api("/api/tasks?" + params.toString()), api("/api/summary")
+        ]);
+        if (version !== loadVersion) return;
+        for (const key of ["total", ...Object.keys(statuses)]) $(key).textContent = summary[key];
+        render(tasks);
+        notice(successMessage || (tasks.length + " matching task" + (tasks.length === 1 ? "" : "s")));
+      } catch (error) {
+        if (version === loadVersion) notice("Could not load tasks: " + error.message, true);
+      }
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const body = Object.fromEntries(new FormData(form));
+      body.title = body.title.trim();
+      if (!body.title) { $("form-error").textContent = "Enter a task title."; return; }
+      const isEdit = editingId !== null;
+      $("save-task").disabled = true;
+      $("cancel-task").disabled = true;
+      $("form-error").textContent = "";
+      try {
+        await api(isEdit ? "/api/tasks/" + editingId : "/api/tasks", isEdit ? "PUT" : "POST", body);
+        dialog.close();
+        await load(isEdit ? "Task updated." : "Task created.");
+      } catch (error) {
+        $("form-error").textContent = error.message;
+      } finally {
+        $("save-task").disabled = false;
+        $("cancel-task").disabled = false;
+      }
+    });
+    dialog.addEventListener("cancel", event => { if ($("save-task").disabled) event.preventDefault(); });
+    $("new-task").addEventListener("click", () => openEditor());
+    $("cancel-task").addEventListener("click", () => dialog.close());
+    for (const id of ["search", "assignee-filter"]) $(id).addEventListener("input", () => {
+      clearTimeout(filterTimer);
+      filterTimer = setTimeout(() => load(), 250);
+    });
+    for (const id of ["status-filter", "priority-filter"]) $(id).addEventListener("change", () => {
+      clearTimeout(filterTimer); load();
+    });
+    $("clear-filters").addEventListener("click", () => {
+      clearTimeout(filterTimer);
+      for (const id of ["search", "status-filter", "priority-filter", "assignee-filter"]) $(id).value = "";
+      load();
+    });
+    load();
+  </script>
+</body>
+</html>
